@@ -1,4 +1,4 @@
-import os, json, time, threading, requests
+import os, json, time, threading, requests, asyncio
 from datetime import datetime, timedelta
 from flask import Flask
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
@@ -19,6 +19,10 @@ def home():
 @app.route("/health")
 def health():
     return "ALIVE"
+
+def run_flask():
+    port = int(os.getenv("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
 
 def heartbeat():
     url = os.getenv("RENDER_EXTERNAL_URL", "")
@@ -117,6 +121,5 @@ def run_bot():
 
 if __name__ == "__main__":
     threading.Thread(target=heartbeat, daemon=True).start()
-    threading.Thread(target=run_bot, daemon=True).start()
-    port = int(os.getenv("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    threading.Thread(target=run_flask, daemon=True).start()
+    run_bot()
